@@ -8,7 +8,26 @@ The Rust server sends PWG Raster jobs to a local CUPS queue named
 `Katasymbol_E16`. The separate [E16 printer driver](https://github.com/mkacuba/supvan-cups/tree/e16)
 handles Bluetooth. Only the server needs a connection to the printer.
 
-## Quick install on Linux
+## Desktop AppImage
+
+Download the build for your Linux desktop and make it executable.
+
+| CPU | Download |
+| --- | --- |
+| Intel or AMD 64-bit | [Etykieciara-E16-x86_64.AppImage](https://github.com/mkacuba/Etykieciara-E16/releases/latest/download/Etykieciara-E16-x86_64.AppImage) |
+| ARM64, including a Raspberry Pi with a desktop | [Etykieciara-E16-aarch64.AppImage](https://github.com/mkacuba/Etykieciara-E16/releases/latest/download/Etykieciara-E16-aarch64.AppImage) |
+
+```sh
+chmod +x Etykieciara-E16-x86_64.AppImage
+./Etykieciara-E16-x86_64.AppImage
+```
+
+Use the aarch64 filename on ARM64. The desktop app uses the system GTK 3
+and WebKitGTK 4.1 libraries and prints through the existing local CUPS queue
+and Supvan driver. It does not start a web server or change printer settings.
+See [desktop requirements and troubleshooting](docs/E16.md).
+
+## Quick install for the web server
 
 Power on the printer and disconnect it from other hosts. Run as a regular
 user on a 64-bit Raspberry Pi or x86_64 PC with systemd and sudo.
@@ -63,9 +82,11 @@ driver and CUPS are installed separately.
 
 ## Dates and templates
 
-New labels start with today's date in `DD.MM.YYYY` format. A saved default
-template takes precedence. Insert `{dt|DD.MM.YYYY}` to refresh the date at
-print time. Export templates before switching browsers or devices.
+The starter label contains `{dt|DD-MM-YYYY}`. Preview and print resolve it
+using the local date on the device running the editor. For example, 1 January
+2027 prints as `01-01-2027`, even if the preview was opened the night before.
+Saved templates take precedence. Replace any fixed date in a saved template
+with the variable to opt in. Export templates before switching devices.
 
 ## Development checks
 

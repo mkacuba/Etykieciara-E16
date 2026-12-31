@@ -25,4 +25,9 @@ sed -e "s/@VERSION@/$version/g" \
 bash -n install.sh
 chmod 755 install.sh
 install -m755 "$dir/../deploy/etykieciara" etykieciara
-sha256sum etykieciara-{arm64,x86_64}.tar.gz install.sh etykieciara > SHA256SUMS
+for machine in aarch64 x86_64; do
+    file="Etykieciara-E16-$machine.AppImage"
+    test -s "$file"
+    chmod +x "$file"
+done
+sha256sum Etykieciara-E16-{aarch64,x86_64}.AppImage etykieciara-{arm64,x86_64}.tar.gz install.sh etykieciara > SHA256SUMS
