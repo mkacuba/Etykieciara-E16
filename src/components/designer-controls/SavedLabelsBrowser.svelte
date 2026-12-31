@@ -39,7 +39,7 @@
       {/if}
     </div>
   {:else}
-    <p>Nadaj projektowi tytuł i wybierz „Zapisz” lub zaimportuj szablon z pliku JSON.</p>
+    <p>{$tr("studio.saveHint")}</p>
   {/each}
 </div>
 

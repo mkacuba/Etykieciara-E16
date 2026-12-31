@@ -62,6 +62,40 @@ configure_queue() {
     die 'No matching IPP printer. Turn on the E16, disconnect other hosts, check Bluetooth pairing and rerun. See journalctl --user -u supvan-printer-app.'
 }
 
+install_driver() {
+    if ! bluetoothctl show | grep 'Powered: yes' >/dev/null; then
+        bluetoothctl power on || die 'Enable the Bluetooth adapter and rerun.'
+    fi
+    if [[ -f $units/supvan-printer-app.service ]] && grep -Fxq '# Managed by Etykieciara E16' "$units/supvan-printer-app.service"; then
+        managed=yes
+    elif systemctl --user cat supvan-printer-app.service >/dev/null 2>&1 || systemctl is-active --quiet supvan-printer-app.service; then
+        managed=no
+        echo 'Keeping existing Supvan service. It must already be running.'
+    else
+        managed=yes
+    fi
+    if [[ $managed == yes ]]; then
+        install -m755 supvan/supvan-printer-app "$bin/supvan-printer-app.new"
+        mv -f "$bin/supvan-printer-app.new" "$bin/supvan-printer-app"
+        cat > "$units/supvan-printer-app.service" <<'UNIT'
+# Managed by Etykieciara E16
+[Unit]
+Description=Supvan E16 local IPP driver
+[Service]
+Environment=SUPVAN_HOST=127.0.0.1
+Environment=SUPVAN_PORT=8631
+ExecStart=%h/.local/bin/supvan-printer-app
+Restart=on-failure
+RestartSec=5
+[Install]
+WantedBy=default.target
+UNIT
+        systemctl --user daemon-reload
+        systemctl --user enable supvan-printer-app.service
+        systemctl --user restart supvan-printer-app.service
+    fi
+}
+
 main() {
     (( EUID != 0 )) || die 'Run as your regular user. The installer uses sudo for system packages and CUPS.'
     [[ $# -le 1 ]] || die 'Usage: bash install.sh [LAN_IP]'
@@ -114,37 +148,7 @@ with socket.socket() as sock:
 PY
     sudo systemctl enable --now cups.service bluetooth.service
     sudo loginctl enable-linger "$user"
-    if ! bluetoothctl show | grep 'Powered: yes' >/dev/null; then
-        bluetoothctl power on || die 'Enable the Bluetooth adapter and rerun.'
-    fi
-    if [[ -f $units/supvan-printer-app.service ]] && grep -Fxq '# Managed by Etykieciara E16' "$units/supvan-printer-app.service"; then
-        managed=yes
-    elif systemctl --user cat supvan-printer-app.service >/dev/null 2>&1 || systemctl is-active --quiet supvan-printer-app.service; then
-        managed=no
-        echo 'Keeping existing Supvan service. It must already be running.'
-    else
-        managed=yes
-    fi
-    if [[ $managed == yes ]]; then
-        install -m755 supvan/supvan-printer-app "$bin/supvan-printer-app.new"
-        mv -f "$bin/supvan-printer-app.new" "$bin/supvan-printer-app"
-        cat > "$units/supvan-printer-app.service" <<'UNIT'
-# Managed by Etykieciara E16
-[Unit]
-Description=Supvan E16 local IPP driver
-[Service]
-Environment=SUPVAN_HOST=127.0.0.1
-Environment=SUPVAN_PORT=8631
-ExecStart=%h/.local/bin/supvan-printer-app
-Restart=on-failure
-RestartSec=5
-[Install]
-WantedBy=default.target
-UNIT
-        systemctl --user daemon-reload
-        systemctl --user enable supvan-printer-app.service
-        systemctl --user restart supvan-printer-app.service
-    fi
+    install_driver
     configure_queue
     ETY_BINARY="$tmp/etykieciara/etykieciara-web" bash etykieciara/deploy/install.sh "$ip" "${endpoint##*:}"
     install -m644 etykieciara/LICENSE etykieciara/THIRD_PARTY_NOTICES etykieciara/deploy/pair.py "$cfg/"

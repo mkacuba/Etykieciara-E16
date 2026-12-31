@@ -1,6 +1,7 @@
 <script lang="ts">
+  import DesktopSetup from "./DesktopSetup.svelte";
   import E16Connector from "./E16Connector.svelte";
-  import { e16 } from "$/utils/e16";
+  import { e16, web } from "$/utils/e16";
   import BrowserWarning from "$/components/basic/BrowserWarning.svelte";
   import LabelDesigner from "$/components/LabelDesigner.svelte";
   import PrinterConnector from "$/components/PrinterConnector.svelte";
@@ -23,8 +24,8 @@
 
 <div class="page-wrapper d-flex flex-column min-vh-100">
   <header class="mast">
-    <h1><span class="mark-icon"><MdIcon icon="label" /></span><span>Etykieciara<small>Edytor etykiet · Katasymbol E16</small></span></h1>
-    <button class="templates" onclick={() => designer.openTemplates()}><MdIcon icon="folder_open" /> Szablony</button>
+    <h1><span class="mark-icon"><MdIcon icon="label" /></span><span>Etykieciara<small>{$tr("studio.brand")}</small></span></h1>
+    <button class="templates" onclick={() => designer.openTemplates()}><MdIcon icon="folder_open" /> {$tr("studio.templates")}</button>
     <div class="printer">{#if e16}<E16Connector />{:else}<PrinterConnector />{/if}</div>
   </header>
   <div class="container-fluid flex-grow-1 studio">
@@ -42,6 +43,7 @@
   </div>
 
   <div class="footer text-end text-secondary p-3">
+    {#if !web}<DesktopSetup />{/if}
     <div>
       <select class="form-select form-select-sm text-secondary d-inline-block w-auto" bind:value={$locale}>
         {#each Object.entries(locales) as [key, name] (key)}

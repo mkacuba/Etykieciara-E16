@@ -6,7 +6,7 @@ browser on the same network. A Linux desktop app is also available.
 
 The Rust server sends PWG Raster jobs to a local CUPS queue named
 `Katasymbol_E16`. The separate [E16 printer driver](https://github.com/mkacuba/supvan-cups/tree/e16)
-handles Bluetooth. Only the server needs a connection to the printer.
+handles Bluetooth. The machine running the desktop app or server needs Bluetooth.
 
 ## Desktop AppImage
 
@@ -23,8 +23,10 @@ chmod +x Etykieciara-E16-x86_64.AppImage
 ```
 
 Use the aarch64 filename on ARM64. The desktop app uses the system GTK 3
-and WebKitGTK 4.1 libraries and prints through the existing local CUPS queue
-and Supvan driver. It does not start a web server or change printer settings.
+and WebKitGTK 4.1 libraries. Choose **Set up printer** on first launch to
+install the driver and create the local CUPS queue, or skip setup to design
+labels offline. Reopen **Setup and updates** from the footer to check for
+AppImage updates. For package-managed copies, use your package manager.
 See [desktop requirements and troubleshooting](docs/E16.md).
 
 ## Quick install for the web server
@@ -79,14 +81,6 @@ cargo build --manifest-path server/Cargo.toml --release --locked -j 2
 
 The executable is `server/target/release/etykieciara-web`. The printer
 driver and CUPS are installed separately.
-
-## Dates and templates
-
-The starter label contains `{dt|DD-MM-YYYY}`. Preview and print resolve it
-using the local date on the device running the editor. For example, 1 January
-2027 prints as `01-01-2027`, even if the preview was opened the night before.
-Saved templates take precedence. Replace any fixed date in a saved template
-with the variable to opt in. Export templates before switching devices.
 
 ## Development checks
 

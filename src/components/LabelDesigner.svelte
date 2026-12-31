@@ -42,7 +42,6 @@
   import VectorParamsControls from "$/components/designer-controls/VectorParamsControls.svelte";
   import { CanvasUtils } from "$/utils/canvas_utils";
   import { appConfirm } from "$/stores/confirm";
-  import { STARTER_DATE } from "$/utils/label-variables";
 
   type DialogName = "none" | "preview" | "label_props" | "saved_labels" | "csv_props" | "icon_picker" | "object_picker";
 
@@ -409,9 +408,6 @@
       Toasts.error(e);
     }
 
-    // A fresh label is immediately ready for an opening-date printout. Saved
-    // templates still take precedence over this generated starter label.
-    LabelDesignerObjectHelper.addText(fabricCanvas!, STARTER_DATE);
   };
 
   const renderOnFontsChanged = () => {
@@ -623,13 +619,13 @@
 
 <div class="image-editor" class:preview={previewing}>
   {#if e16}
-    <nav class="modes" aria-label="Widok etykiety">
+    <nav class="modes" aria-label={$tr("studio.view")}>
       <div class="switcher">
-        <button aria-label="Projekt" class:chosen={!previewing} aria-pressed={!previewing} onclick={() => currentDialog = "none"}>
-          <MdIcon icon="edit" /> Projekt
+        <button aria-label={$tr("studio.design")} class:chosen={!previewing} aria-pressed={!previewing} onclick={() => currentDialog = "none"}>
+          <MdIcon icon="edit" /> {$tr("studio.design")}
         </button>
-        <button aria-label="Wydruk" class:chosen={previewing} aria-pressed={previewing} onclick={openPreview}>
-          <MdIcon icon="grid_4x4" /> Wydruk
+        <button aria-label={$tr("studio.output")} class:chosen={previewing} aria-pressed={previewing} onclick={openPreview}>
+          <MdIcon icon="grid_4x4" /> {$tr("studio.output")}
         </button>
       </div>
     </nav>
@@ -655,38 +651,38 @@
   {#if e16}
     <div class="editor-tools">
       <div class="switcher">
-        <button aria-pressed={snapEnabled} class:chosen={snapEnabled} title="Alt wyłącza przyciąganie podczas ruchu"
+        <button aria-pressed={snapEnabled} class:chosen={snapEnabled} title={$tr("studio.snapHint")}
           onclick={() => {snapEnabled = !snapEnabled; localStorage.setItem("ety-snap", snapEnabled ? "on" : "off");}}>
-          <MdIcon icon="align_horizontal_center" /> Przyciąganie
+          <MdIcon icon="align_horizontal_center" /> {$tr("studio.snap")}
         </button>
       </div>
       <div class="switcher">
-        <button aria-label="Pomniejsz" onclick={() => zoom(zoomRatio / 1.25)}>−</button>
+        <button aria-label={$tr("studio.out")} onclick={() => zoom(zoomRatio / 1.25)}>−</button>
         <button onclick={() => zoom(1)}>{zoomText}</button>
-        <button aria-label="Powiększ" onclick={() => zoom(zoomRatio * 1.25)}>+</button>
-        <button aria-label="Dopasuj" title="Dopasuj" onclick={fit}><MdIcon icon="fit_screen" /></button>
+        <button aria-label={$tr("studio.in")} onclick={() => zoom(zoomRatio * 1.25)}>+</button>
+        <button aria-label={$tr("studio.fit")} title={$tr("studio.fit")} onclick={fit}><MdIcon icon="fit_screen" /></button>
       </div>
     </div>
     <aside class="palette">
-    <h2>Dodaj</h2>
+    <h2>{$tr("studio.add")}</h2>
     <div class="quick-tools">
       {#each tools as tool (tool[0])}
         <button onclick={() => onObjectPicked(tool[0])}>
           <MdIcon icon={tool[1]} /> {$tr(`editor.objectpicker.${tool[0]}`)}
         </button>
       {/each}
-      <button class="mobile-icons" onclick={() => currentDialog = "icon_picker"}><MdIcon icon="emoji_emotions" /> Ikony</button>
-      <button onclick={() => currentDialog = "object_picker"}><MdIcon icon="more_horiz" /> Więcej</button>
+      <button class="mobile-icons" onclick={() => currentDialog = "icon_picker"}><MdIcon icon="emoji_emotions" /> {$tr("studio.icons")}</button>
+      <button onclick={() => currentDialog = "object_picker"}><MdIcon icon="more_horiz" /> {$tr("studio.more")}</button>
     </div>
     <div class="library">
-      <h2>Ikony</h2>
-      <input type="search" class="form-control form-control-sm" placeholder="Szukaj ikon po angielsku" aria-label="Szukaj ikon" bind:value={filter} />
+      <h2>{$tr("studio.icons")}</h2>
+      <input type="search" class="form-control form-control-sm" placeholder={$tr("studio.searchHint")} aria-label={$tr("studio.search")} bind:value={filter} />
       <div class="icons">
         {#each (filter.trim() ? icons : popular) as name (name)}
           <button title={name} aria-label={name} onclick={() => onIconPicked(name)}><MdIcon icon={name} /></button>
-        {:else}<small>Brak wyników</small>{/each}
+        {:else}<small>{$tr("studio.none")}</small>{/each}
       </div>
-      <button class="btn btn-sm btn-secondary w-100" onclick={() => currentDialog = "icon_picker"}>Biblioteka ikon</button>
+      <button class="btn btn-sm btn-secondary w-100" onclick={() => currentDialog = "icon_picker"}>{$tr("studio.library")}</button>
     </div>
     </aside>
   {/if}
@@ -772,7 +768,7 @@
 
   <aside class="inspector">
     {#if e16}
-      <h2>Warstwy</h2>
+      <h2>{$tr("studio.layers")}</h2>
       <div class="layers">
         {#each layers as layer, index (layer)}
           <button class:chosen={selectedObject === layer} onclick={() => {fabricCanvas!.setActiveObject(layer); fabricCanvas!.requestRenderAll(); zoom(zoomRatio);}}>
@@ -780,7 +776,7 @@
             <span>{layer instanceof fabric.IText ? layer.text : layer.type}</span>
             <small>{layers.length-index}</small>
           </button>
-        {:else}<small>Dodaj tekst, kształt lub ikonę.</small>{/each}
+        {:else}<small>{$tr("studio.emptyLayers")}</small>{/each}
       </div>
     {/if}
   <div class="row m-0">
@@ -831,15 +827,15 @@
 
     {#if e16}
       <section>
-        <h2>Etykieta</h2>
+        <h2>{$tr("studio.label")}</h2>
         <button class="format" onclick={() => currentDialog = "label_props"}>
-          <MdIcon icon="straighten" /> 15 mm · Długość auto <MdIcon icon="settings" />
+          <MdIcon icon="straighten" /> {$tr("studio.size")} <MdIcon icon="settings" />
         </button>
-        <small>Zadruk 12 mm · 203 dpi</small>
+        <small>{$tr("studio.printable")}</small>
       </section>
       <section>
-        <h2>Drukowanie</h2>
-        <label>Kopie <input class="form-control form-control-sm" type="number" min="1" max="100" bind:value={copies} /></label>
+        <h2>{$tr("studio.printing")}</h2>
+        <label>{$tr("studio.copies")} <input class="form-control form-control-sm" type="number" min="1" max="100" bind:value={copies} /></label>
         <button class="btn btn-primary w-100 mt-3" onclick={openPreviewAndPrint} disabled={!$queueReady || !Number.isInteger(copies) || copies < 1 || copies > 100}>
           <MdIcon icon="print" /> {$tr("editor.print")}
         </button>

@@ -147,7 +147,5 @@ when printer status is temporarily unavailable.
 
 ## Templates
 
-A new label contains `{dt|DD-MM-YYYY}`, evaluated at preview and print time.
-A saved default template overrides this starter label.
 Projects and templates are stored per browser. Use the export and import
 commands in the templates menu to transfer them between devices.

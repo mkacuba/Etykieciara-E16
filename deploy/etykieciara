@@ -13,7 +13,7 @@ import sys
 import tarfile
 import tempfile
 
-VERSION = "v0.3.0"
+VERSION = "v0.4.0"
 BASE = "https://github.com/mkacuba/Etykieciara-E16/releases"
 HOME = Path.home()
 CFG = HOME / ".config/etykieciara"

@@ -1,4 +1,5 @@
 mod cups;
+mod desktop;
 mod geometry;
 mod label;
 mod pwg;
@@ -44,7 +45,12 @@ async fn e16_print(pages: Vec<Vec<u8>>, copies: u32) -> Result<String, String> {
 
 fn main() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![e16_status, e16_cancel, e16_print])
+        .invoke_handler(tauri::generate_handler![
+            e16_status,
+            e16_cancel,
+            e16_print,
+            desktop::desktop_action
+        ])
         .run(tauri::generate_context!())
         .expect("Etykieciara");
 }

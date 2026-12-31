@@ -569,9 +569,9 @@
   <div class="text-center">
     {#if e16 && fitted?.pixels}
       <div class="d-flex align-items-center justify-content-center gap-2 mt-3">
-        <button class="btn btn-sm btn-secondary" aria-label="Pomniejsz wydruk" disabled={magnification <= 0.5} onclick={() => magnification /= 1.25}>−</button>
-        <button class="btn btn-sm btn-secondary" title="Dopasuj" onclick={() => magnification = 1}>{Math.round(fitScale * magnification * 100)}%</button>
-        <button class="btn btn-sm btn-secondary" aria-label="Powiększ wydruk" disabled={magnification >= 4} onclick={() => magnification *= 1.25}>+</button>
+        <button class="btn btn-sm btn-secondary" aria-label={$tr("studio.smaller")} disabled={magnification <= 0.5} onclick={() => magnification /= 1.25}>−</button>
+        <button class="btn btn-sm btn-secondary" title={$tr("studio.fit")} onclick={() => magnification = 1}>{Math.round(fitScale * magnification * 100)}%</button>
+        <button class="btn btn-sm btn-secondary" aria-label={$tr("studio.larger")} disabled={magnification >= 4} onclick={() => magnification *= 1.25}>+</button>
         <button class="btn btn-primary" disabled={sending || !$queueReady} onclick={onPrint}>
           <MdIcon icon="print" /> {$proofMode ? web ? "Test PWG" : $tr("e16.proof") : $tr("editor.print")}
         </button>
@@ -590,7 +590,7 @@
         {/if}
       </div>
     {/if}
-    {#if pagesTotal > 1}<div>Page {currentPage + 1} / {pagesTotal}</div>{/if}
+    {#if pagesTotal > 1}<div>{$tr("studio.page")} {currentPage + 1} / {pagesTotal}</div>{/if}
 
     {#if printState === "printing"}
       <div>

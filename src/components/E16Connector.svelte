@@ -3,10 +3,11 @@
   import { cancelJobs, checkQueue, queueReady, needsKey, web, type QueueSnapshot } from "$/utils/e16";
   import MdIcon from "./basic/MdIcon.svelte";
 
-  const labels: Record<string,string> = {
-    ready:"Gotowa", offline:"Offline", busy:"Drukuje", warning:"Ostrzeżenie",
-    stopped:"Zatrzymana", unknown:"Brak danych", proof:web ? "Test" : "PDF",
-  };
+  import { tr } from "$/utils/i18n";
+  const labels: Record<string,string> = $derived({
+    ready:$tr("studio.ready"), offline:"Offline", busy:$tr("studio.busy"), warning:$tr("studio.warning"),
+    stopped:$tr("studio.stopped"), unknown:$tr("studio.unknown"), proof:web ? "Test" : "PDF",
+  });
   let key = $state("");
   let checking = $state(false);
   let removing = $state(false);
@@ -60,7 +61,7 @@
   });
 </script>
 
-<button class="device" data-state={status} onclick={() => {panel.showModal(); void refresh();}} title="Stan drukarki i kolejka CUPS">
+<button class="device" data-state={status} onclick={() => {panel.showModal(); void refresh();}} title={$tr("studio.status")}>
   <i></i> E16 · {labels[status]} <span><MdIcon icon="print" /> {error ? "–" : jobs.length}</span>
 </button>
 {#if $needsKey}
@@ -70,36 +71,36 @@
     key = "";
     void refresh();
   }}>
-    <input class="form-control" type="password" placeholder="Klucz drukarki" autocomplete="off" bind:value={key} required />
-    <button class="btn btn-primary" disabled={checking}>Połącz</button>
+    <input class="form-control" type="password" placeholder={$tr("studio.key")} autocomplete="off" bind:value={key} required />
+    <button class="btn btn-primary" disabled={checking}>{$tr("studio.connect")}</button>
   </form>
 {/if}
 
-<dialog bind:this={panel} aria-label="Kolejka drukarki" onclose={() => {failure = ""; pending = [];}}>
-  <header><strong>Katasymbol E16</strong><button class="btn-close" aria-label="Zamknij" onclick={() => panel.close()}></button></header>
-  <div data-state={status} aria-live="polite"><i></i> {labels[status]} · Kolejka CUPS ({jobs.length})</div>
+<dialog bind:this={panel} aria-label={$tr("studio.queue")} onclose={() => {failure = ""; pending = [];}}>
+  <header><strong>Katasymbol E16</strong><button class="btn-close" aria-label={$tr("studio.close")} onclick={() => panel.close()}></button></header>
+  <div data-state={status} aria-live="polite"><i></i> {labels[status]} · {$tr("studio.cups")} ({jobs.length})</div>
   {#if pending.length}
-    <p>{pending.length === 1 ? "Anulować zadanie #" + pending[0] + "?" :
-      "Anulować widoczne zadania E16 (" + pending.length + "), także innych użytkowników?"}</p>
+    <p>{pending.length === 1 ? $tr("studio.one") + pending[0] + "?" :
+      $tr("studio.many") + pending.length + $tr("studio.others")}</p>
     <footer>
-      <button class="btn btn-secondary" onclick={() => pending = []}>Wróć</button>
-      <button class="btn btn-danger" onclick={() => remove(pending)}>Potwierdź</button>
+      <button class="btn btn-secondary" onclick={() => pending = []}>{$tr("studio.back")}</button>
+      <button class="btn btn-danger" onclick={() => remove(pending)}>{$tr("studio.confirm")}</button>
     </footer>
   {:else}
-  {#if error}<p role="alert">{error}</p>
+  {#if error}<p role="alert">{error === "E16_KEY" ? $tr("studio.keyHint") : error}</p>
   {:else}
-    {#if !$queueReady}<p>Kolejka wstrzymana lub nie przyjmuje zadań.</p>{/if}
+    {#if !$queueReady}<p>{$tr("studio.paused")}</p>{/if}
     {#each jobs as [id, owner, active] (id)}
       <div class="job">
-        <span>#{id} · {owner}</span><small>{active ? "W trakcie" : "Oczekuje"}</small>
-        <button class="btn btn-outline-danger" aria-label={"Anuluj zadanie #" + id} disabled={removing} onclick={() => pending = [id]}><MdIcon icon="delete" /></button>
+        <span>#{id} · {owner}</span><small>{active ? $tr("studio.active") : $tr("studio.pending")}</small>
+        <button class="btn btn-outline-danger" aria-label={$tr("studio.cancel") + id} disabled={removing} onclick={() => pending = [id]}><MdIcon icon="delete" /></button>
       </div>
-    {:else}<p>Kolejka jest pusta.</p>{/each}
+    {:else}<p>{$tr("studio.emptyQueue")}</p>{/each}
   {/if}
   {#if failure}<p class="text-danger" role="alert">{failure}</p>{/if}
   <footer>
-    <button class="btn btn-sm btn-secondary" disabled={checking || removing} onclick={refresh}><MdIcon icon="refresh" /> Odśwież</button>
-    <button class="btn btn-sm btn-outline-danger" disabled={!jobs.length || removing} onclick={() => pending = jobs.map(j => j[0])}>Wyczyść kolejkę</button>
+    <button class="btn btn-sm btn-secondary" disabled={checking || removing} onclick={refresh}><MdIcon icon="refresh" /> {$tr("studio.refresh")}</button>
+    <button class="btn btn-sm btn-outline-danger" disabled={!jobs.length || removing} onclick={() => pending = jobs.map(j => j[0])}>{$tr("studio.clear")}</button>
   </footer>
   {/if}
 </dialog>

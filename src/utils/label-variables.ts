@@ -1,7 +1,5 @@
 import dayjs, { type ManipulateType } from "dayjs";
 
-export const STARTER_DATE = "{dt|DD-MM-YYYY}";
-
 const VARIABLE_TEMPLATE_RX = /{\s*(\$?\w+)(?:([+-])(\d+)([yMwdhms]))?\s*(?:\|\s*(.*?)\s*)?}/g;
 
 export type Variables = Record<string, string>;

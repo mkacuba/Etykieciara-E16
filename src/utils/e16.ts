@@ -2,7 +2,7 @@ import { calibratedFeedMm } from "./e16-raster";
 import { writable } from "svelte/store";
 
 type Bridge = { core: { invoke<T>(command: string, args?: Record<string, unknown>): Promise<T> } };
-const bridge = (window as Window & { __TAURI__?: Bridge }).__TAURI__;
+export const bridge = (window as Window & { __TAURI__?: Bridge }).__TAURI__;
 export const web = !bridge;
 export const e16 = web || navigator.userAgent.includes("Linux");
 export const needsKey = writable(false);
@@ -15,7 +15,7 @@ async function api(path: string, job?: number[] | {pages: number[][]; copies: nu
   const key = localStorage.getItem("ety-key") ?? "";
   if (!key) {
     needsKey.set(true);
-    throw new Error("Otwórz link z kodu QR lub podaj klucz drukarki.");
+    throw new Error("E16_KEY");
   }
   const response = await fetch("/api/" + path, {
     method: job ? "POST" : "GET",
