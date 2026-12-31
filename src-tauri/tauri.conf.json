@@ -1,0 +1,10 @@
+{
+  "productName": "Etykieciara",
+  "identifier": "pl.mkacuba.niimblue.e16",
+  "build": { "frontendDist": "../dist" },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [{ "title": "Etykieciara", "width": 1280, "height": 800 }]
+  },
+  "bundle": { "active": false }
+}
