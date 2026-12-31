@@ -141,10 +141,9 @@
       }
       const pages: number[][] = [];
       for (let i = 0; i < pagesTotal; i++) {
-        if (pagesTotal > 1) {
-          currentPage = i;
-          await generatePreviewData(i);
-        }
+        // Re-evaluate time variables even if a single preview stayed open overnight.
+        currentPage = i;
+        await generatePreviewData(i);
         if (!fitted?.pixels) throw new Error(`#${i + 1}: ${$tr(fitted?.error ?? "e16.empty")}`);
         pages.push(Array.from(fitted.pixels));
       }

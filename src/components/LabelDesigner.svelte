@@ -42,7 +42,7 @@
   import VectorParamsControls from "$/components/designer-controls/VectorParamsControls.svelte";
   import { CanvasUtils } from "$/utils/canvas_utils";
   import { appConfirm } from "$/stores/confirm";
-  import dayjs from "dayjs";
+  import { STARTER_DATE } from "$/utils/label-variables";
 
   type DialogName = "none" | "preview" | "label_props" | "saved_labels" | "csv_props" | "icon_picker" | "object_picker";
 
@@ -411,7 +411,7 @@
 
     // A fresh label is immediately ready for an opening-date printout. Saved
     // templates still take precedence over this generated starter label.
-    LabelDesignerObjectHelper.addText(fabricCanvas!, dayjs().format("DD.MM.YYYY"));
+    LabelDesignerObjectHelper.addText(fabricCanvas!, STARTER_DATE);
   };
 
   const renderOnFontsChanged = () => {
