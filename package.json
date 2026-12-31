@@ -2,7 +2,7 @@
 	"name": "etykieciara",
 	"private": true,
 	"type": "module",
-	"version": "2026.10.0",
+	"version": "0.3.0",
 	"scripts": {
 		"dev-check": "npm run sv-check && npm run dev",
 		"dev": "vite",

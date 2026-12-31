@@ -6,3 +6,4 @@ CLAUDE.md
 /src-tauri/target/
 /src-tauri/gen/
 /server/target/
+/*.AppImage
