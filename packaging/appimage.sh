@@ -21,6 +21,7 @@ install -m755 src-tauri/target/release/etykieciara "$app/usr/bin/"
 cp LICENSE THIRD_PARTY_NOTICES packaging/AppImage-LICENSE docs/E16.md "$app/usr/share/doc/etykieciara/"
 cp src-tauri/icons/icon.png "$app/etykieciara.png"
 ln -s etykieciara.png "$app/.DirIcon"
+install -Dm644 "$app/etykieciara.png" "$app/usr/share/icons/hicolor/512x512/apps/etykieciara.png"
 cat > "$app/etykieciara.desktop" <<'DESKTOP'
 [Desktop Entry]
 Type=Application
@@ -28,6 +29,7 @@ Name=Etykieciara E16
 Comment=Design labels for Supvan/Katasymbol E16
 Exec=etykieciara
 Icon=etykieciara
+StartupWMClass=etykieciara
 Categories=Graphics;Utility;
 Terminal=false
 DESKTOP
