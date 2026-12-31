@@ -9,7 +9,7 @@ umask 077
 cfg="$HOME/.config/etykieciara"
 unit="$HOME/.config/systemd/user"
 mkdir -p "$cfg" "$unit" "$HOME/.local/bin"
-install -m 755 server/target/release/etykieciara-web "$HOME/.local/bin/etykieciara-web"
+install -m 755 "${ETY_BINARY:-server/target/release/etykieciara-web}" "$HOME/.local/bin/etykieciara-web"
 install -m 644 deploy/etykieciara.service "$unit/etykieciara.service"
 if [ ! -e "$cfg/server.env" ]; then
     key=$(openssl rand -hex 20)

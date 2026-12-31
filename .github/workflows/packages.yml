@@ -15,6 +15,7 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
+      - run: bash tests/installer.sh
       - run: npm ci --ignore-scripts
       - run: npm run sv-check && npm run lint && node --test tests/*.test.mjs
       - run: npm run build

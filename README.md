@@ -8,7 +8,21 @@ The Rust server sends PWG Raster jobs to a local CUPS queue named
 `Katasymbol_E16`. The separate [E16 printer driver](https://github.com/mkacuba/supvan-cups/tree/e16)
 handles Bluetooth. Only the server needs a connection to the printer.
 
-## Getting started
+## Quick install on Linux
+
+Power on the printer and disconnect it from other hosts. Run as a regular
+user on a 64-bit Raspberry Pi or x86_64 PC with systemd and sudo.
+
+```sh
+wget -O install.sh https://github.com/mkacuba/Etykieciara-E16/releases/latest/download/install.sh
+bash install.sh
+```
+
+The installer sets up Bluetooth, the Supvan driver, CUPS and the web server.
+Open `~/.config/etykieciara/Etykieciara.html` privately to pair your browser.
+Use only on a trusted LAN. See [installation and troubleshooting](docs/Install.md).
+
+## Manual setup from source
 
 1. Follow the [CachyOS and Raspberry Pi setup guide](docs/Raspberry-Pi.md)
    to install dependencies and check the printer queue.
