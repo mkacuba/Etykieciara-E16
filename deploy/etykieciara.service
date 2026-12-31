@@ -1,0 +1,15 @@
+[Unit]
+Description=Etykieciara — Katasymbol E16
+After=supvan-printer-app.service
+
+[Service]
+EnvironmentFile=%h/.config/etykieciara/server.env
+ExecStart=%h/.local/bin/etykieciara-web
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=yes
+PrivateTmp=yes
+UMask=0077
+
+[Install]
+WantedBy=default.target

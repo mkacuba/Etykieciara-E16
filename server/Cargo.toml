@@ -1,0 +1,16 @@
+[package]
+name = "etykieciara-web"
+version = "0.2.0"
+license = "MIT"
+edition = "2021"
+
+[dependencies]
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "json"] }
+tokio = { version = "1", features = ["rt", "net", "macros", "sync"] }
+serde = { version = "1", features = ["derive"] }
+print_raster = "0.1"
+futures = "0.3"
+
+[profile.release]
+opt-level = "s"
+strip = true

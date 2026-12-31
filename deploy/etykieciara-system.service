@@ -1,0 +1,21 @@
+[Unit]
+Description=Etykieciara — Katasymbol E16 web service
+After=network-online.target cups.service
+Wants=network-online.target
+Requires=cups.service
+
+[Service]
+Type=simple
+User=__ETY_USER__
+Group=__ETY_USER__
+SupplementaryGroups=lp
+EnvironmentFile=/etc/etykieciara/server.env
+ExecStart=/usr/local/bin/etykieciara-web
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=yes
+PrivateTmp=yes
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
