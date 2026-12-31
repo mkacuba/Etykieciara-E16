@@ -1,0 +1,19 @@
+{
+  "name": "Etykieciara",
+  "short_name": "Etykieciara",
+  "description": "Design and print labels on a Supvan/Katasymbol E16.",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any"
+    },
+    {
+      "src": "favicon-512.png",
+      "sizes": "512x512"
+    }
+  ],
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#ff7849",
+  "background_color": "#201f1e"
+}
