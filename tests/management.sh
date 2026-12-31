@@ -25,7 +25,7 @@ SH
 cat >mock/curl <<'SH'
 #!/bin/bash
 case "${!#}" in
-    */latest) printf 'https://github.com/mkacuba/Etykieciara-E16/releases/tag/v0.4.0';;
+    */latest) printf 'https://github.com/mkacuba/Etykieciara-E16/releases/tag/v0.4.1';;
     */dev/null) [[ ! -e $MOCK/broken ]];;
     *) while [[ $1 != -o ]]; do shift; done; cp "$MOCK/$(basename "${!#}")" "$2";;
 esac
