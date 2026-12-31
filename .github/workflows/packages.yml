@@ -1,0 +1,64 @@
+name: Linux release packages
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  editor:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npm run sv-check && npm run lint && node --test tests/*.test.mjs
+      - run: npm run build
+        env:
+          COMMIT_HASH: ${{ github.sha }}
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: editor
+          path: dist/
+          if-no-files-found: error
+  server:
+    needs: editor
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04-arm
+            machine: aarch64
+            arch: arm64
+          - runner: ubuntu-24.04
+            machine: x86_64
+            arch: x86_64
+    runs-on: ${{ matrix.runner }}
+    container: rust:1-bookworm
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: editor
+          path: dist
+      - run: |
+          test "$(uname -m)" = "${{ matrix.machine }}"
+          test -s dist/index.html
+          cargo test --locked --manifest-path server/Cargo.toml
+          cargo build --locked --release --manifest-path server/Cargo.toml
+          server/test-api.sh
+          mkdir etykieciara
+          cp server/target/release/etykieciara-web LICENSE THIRD_PARTY_NOTICES README.md etykieciara/
+          cp -r deploy etykieciara/
+          tar czf etykieciara-${{ matrix.arch }}.tar.gz etykieciara
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: linux-${{ matrix.arch }}
+          path: etykieciara-*.tar.gz
+          if-no-files-found: error
