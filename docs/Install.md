@@ -1,4 +1,4 @@
-# Installing Etykieciara E16 v0.2.0
+# Installing Etykieciara E16 v0.2.1
 
 This release runs the web editor and print server on a 64-bit Linux host
 with systemd, Bluetooth, sudo, Bash, wget and a private LAN IPv4 address.
@@ -13,7 +13,7 @@ The Tauri desktop client is available from source only.
    user who will run both services. Do not run the script with sudo.
 
 ```sh
-wget -O install.sh https://github.com/mkacuba/Etykieciara-E16/releases/download/v0.2.0/install.sh
+wget -O install.sh https://github.com/mkacuba/Etykieciara-E16/releases/download/v0.2.1/install.sh
 bash install.sh
 ```
 
@@ -61,3 +61,43 @@ after an error. Verify that the driver lists the printer at
 `http://127.0.0.1:8631/`. The E16 requires an IPP path beginning with
 `/ipp/print/supvan_e16_t16_`. Resolve conflicting or paused queues in CUPS
 after checking for pending jobs. For source builds see [the manual guide](Raspberry-Pi.md).
+
+## Update and uninstall
+
+Use the same account that installed the user service, without sudo.
+If the shell cannot find the command, use `~/.local/bin/etykieciara` or
+add `~/.local/bin` to PATH. For fish, run `fish_add_path ~/.local/bin`.
+
+### Upgrade from v0.2.0
+
+The first version shipped without the management command. From an empty
+directory, download and verify the standalone helper once:
+
+```sh
+wget -O etykieciara https://github.com/mkacuba/Etykieciara-E16/releases/latest/download/etykieciara
+wget -O SHA256SUMS https://github.com/mkacuba/Etykieciara-E16/releases/latest/download/SHA256SUMS
+grep '  etykieciara$' SHA256SUMS | sha256sum -c - && python3 ./etykieciara update
+```
+
+This also installs the command in `~/.local/bin`. To remove an older installation
+instead, use `python3 ./etykieciara uninstall` after verifying the helper.
+
+### Routine updates
+
+Run `etykieciara update` when no print job is in progress. The command checks
+the latest stable GitHub release, verifies the architecture-specific archive
+against its SHA256SUMS and replaces changed application files. A running
+service is restarted and checked over HTTP. If the check fails, the command
+restores the previous files and attempts to restart the previous service.
+A stopped service stays stopped. The printer can be off. The web updater
+does not upgrade the separate Supvan driver or change OS packages.
+
+### Removing the web server
+
+Run `etykieciara uninstall` to disable and remove the user service, web binary,
+management command and bundled application files. Confirm with y. The key
+and pairing page are kept for reinstallation. To delete them as well, choose
+`etykieciara uninstall --purge` **instead**. Use `--yes` for unattended removal.
+Neither option removes browser data, exported QR pages, Bluetooth pairing,
+CUPS queues, the driver, system packages or user lingering. These may be
+shared. Manual system-wide installations are outside the scope of this CLI.

@@ -1,0 +1,172 @@
+#!/usr/bin/env python3
+"""Manage a per-user Etykieciara web server."""
+import argparse
+import fcntl
+import hashlib
+import ipaddress
+import os
+from pathlib import Path
+import platform
+import re
+import subprocess as sp
+import sys
+import tarfile
+import tempfile
+
+VERSION = "v0.2.1"
+BASE = "https://github.com/mkacuba/Etykieciara-E16/releases"
+HOME = Path.home()
+CFG = HOME / ".config/etykieciara"
+BIN = HOME / ".local/bin"
+UNIT = HOME / ".config/systemd/user/etykieciara.service"
+CLI = BIN / "etykieciara"
+WEB = BIN / "etykieciara-web"
+FILES = {
+    "etykieciara-web": WEB,
+    "deploy/etykieciara": CLI,
+    "deploy/etykieciara.service": UNIT,
+    "deploy/pair.py": CFG / "pair.py",
+    "LICENSE": CFG / "LICENSE",
+    "THIRD_PARTY_NOTICES": CFG / "THIRD_PARTY_NOTICES",
+}
+STAMP = CFG / "version"
+
+
+def system(*args):
+    sp.run(["systemctl", "--user", *args], check=True)
+
+
+def replace(path, data, mode):
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as out:
+        tmp = Path(out.name)
+        try:
+            out.write(data)
+            out.flush()
+            os.fchmod(out.fileno(), mode)
+            os.replace(tmp, path)
+        finally:
+            tmp.unlink(missing_ok=True)
+
+
+def fetch(url, dest):
+    return sp.check_output([
+        "curl", "-q", "--proto", "=https", "--proto-redir", "=https",
+        "-fsSL", "--retry", "2", "--max-time", "180", "-o", str(dest),
+        "-w", "%{url_effective}", url
+    ], text=True)
+
+
+def package(tmp):
+    arch = {"aarch64": "arm64", "arm64": "arm64", "x86_64": "x86_64"}.get(platform.machine())
+    if not arch:
+        raise ValueError("Expected 64-bit ARM or x86_64 Linux")
+    tag = fetch(BASE + "/latest", tmp / "release").rstrip("/").split("/")[-1]
+    if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", tag):
+        raise ValueError("Unrecognized release tag")
+    current = STAMP.read_text().strip() if STAMP.exists() else ""
+    if current and tuple(map(int, current[1:].split("."))) > tuple(map(int, tag[1:].split("."))):
+        raise ValueError("Installed version is newer. Refusing downgrade.")
+    name = f"etykieciara-{arch}.tar.gz"
+    url = f"{BASE}/download/{tag}/"
+    fetch(url + "SHA256SUMS", tmp / "sums")
+    sums = re.findall(r"^([a-f0-9]{64})  " + re.escape(name) + "$", (tmp / "sums").read_text(), re.M)
+    if len(sums) != 1:
+        raise ValueError("Missing or ambiguous checksum")
+    fetch(url + name, tmp / name)
+    if hashlib.sha256((tmp / name).read_bytes()).hexdigest() != sums[0]:
+        raise ValueError("SHA256 mismatch")
+    data = {}
+    with tarfile.open(tmp / name, "r:gz") as archive:
+        for src, dst in FILES.items():
+            entry = archive.getmember("etykieciara/" + src)
+            if not entry.isfile() or not 0 < entry.size <= 128 * 1024**2:
+                raise ValueError("Invalid archive member: " + src)
+            data[dst] = archive.extractfile(entry).read()
+    data[STAMP] = (tag + "\n").encode()
+    return tag, data
+
+
+def update():
+    listen = next((line.partition("=")[2] for line in (CFG / "server.env").read_text().splitlines()
+                   if line.startswith("ETY_LISTEN=")), "")
+    host, port = listen.split(":")
+    url = f"http://{ipaddress.IPv4Address(host)}:{int(port)}/"
+    with tempfile.TemporaryDirectory() as tmp:
+        tag, data = package(Path(tmp))
+    old = {p: (p.read_bytes(), p.stat().st_mode & 0o777) if p.exists() else None for p in data}
+    changed = [p for p in data if old[p] is None or old[p][0] != data[p]]
+    if not changed:
+        print("Already up to date:", tag)
+        return
+    active = sp.run(["systemctl", "--user", "is-active", "--quiet", UNIT.name]).returncode == 0
+    try:
+        for p in changed:
+            replace(p, data[p], 0o755 if p in (WEB, CLI) else 0o644)
+        system("daemon-reload")
+        if active:
+            system("restart", UNIT.name)
+            sp.run(["curl", "-q", "--noproxy", "*", "--retry", "8", "--retry-connrefused",
+                    "--retry-delay", "1", "--max-time", "4", "-fsS", url, "-o", os.devnull], check=True)
+            system("is-active", "--quiet", UNIT.name)
+    except (Exception, KeyboardInterrupt):
+        print("Update failed. Restoring previous files.", file=sys.stderr)
+        for p in reversed(changed):
+            if old[p] is None:
+                p.unlink(missing_ok=True)
+            else:
+                replace(p, *old[p])
+        system("daemon-reload")
+        if active:
+            system("restart", UNIT.name)
+        raise
+    print("Installed", tag, "—", "service restarted" if active else "service remains stopped")
+
+
+def uninstall(args):
+    print("Remove the user web service, binaries and command. Keep CUPS, Bluetooth and Supvan.")
+    if args.purge:
+        print("Also remove the local access key and default pairing page.")
+    if not args.yes and input("Continue? [y/N] ").strip().lower() not in ("y", "yes"):
+        print("Cancelled.")
+        return
+    system("disable", "--now", UNIT.name)
+    for path in [*FILES.values(), STAMP]:
+        path.unlink(missing_ok=True)
+    system("daemon-reload")
+    if args.purge:
+        for name in ("server.env", "Etykieciara.html"):
+            (CFG / name).unlink(missing_ok=True)
+    print("Etykieciara removed.", "Local key removed." if args.purge else f"Configuration kept in {CFG}.")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version="Etykieciara CLI " + VERSION)
+    sub = parser.add_subparsers(dest="action", required=True)
+    sub.add_parser("update", help="Install the latest stable web release")
+    remove = sub.add_parser("uninstall", help="Remove this user's web service")
+    remove.add_argument("--purge", action="store_true", help="Also delete server.env and Etykieciara.html")
+    remove.add_argument("-y", "--yes", action="store_true", help="Skip confirmation")
+    args = parser.parse_args()
+    if os.geteuid() == 0:
+        parser.error("Run as the installing user without sudo.")
+    if not UNIT.is_file() or "ExecStart=%h/.local/bin/etykieciara-web" not in UNIT.read_text().splitlines():
+        parser.error("Expected an Etykieciara user service. System-wide installations are not supported.")
+    if CLI.exists() and not CLI.read_bytes().startswith(b'#!/usr/bin/env python3\n"""Manage a per-user Etykieciara'):
+        parser.error("An unrelated file occupies " + str(CLI))
+    lock = os.open(CFG, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        if args.action == "update":
+            update()
+        else:
+            uninstall(args)
+    finally:
+        os.close(lock)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, EOFError, ValueError, KeyError, tarfile.TarError, sp.CalledProcessError) as error:
+        sys.exit(f"etykieciara: {error}")

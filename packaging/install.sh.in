@@ -151,6 +151,12 @@ UNIT
     install -m644 supvan/LICENSE "$cfg/SUPVAN-LICENSE"
     python3 "$cfg/pair.py"
     curl --noproxy '*' --retry 8 --retry-connrefused --retry-delay 1 -fsS "http://$endpoint/" -o /dev/null
+    printf '%s\n' "$app_version" > "$cfg/version"
+    echo 'Manage the server with: etykieciara update | etykieciara uninstall'
+    case ":$PATH:" in
+        *":$bin:"*) ;;
+        *) echo "Use $bin/etykieciara until ~/.local/bin is on your PATH." ;;
+    esac
     echo "Ready at http://$endpoint/ — open $cfg/Etykieciara.html privately to pair."
 }
 main "$@"

@@ -22,6 +22,20 @@ The installer sets up Bluetooth, the Supvan driver, CUPS and the web server.
 Open `~/.config/etykieciara/Etykieciara.html` privately to pair your browser.
 Use only on a trusted LAN. See [installation and troubleshooting](docs/Install.md).
 
+## Update or uninstall
+
+Run as the user who installed the web server, without sudo.
+
+```sh
+etykieciara update
+etykieciara uninstall
+```
+
+These are separate commands. Uninstall asks for confirmation and keeps
+your settings, the printer driver and the CUPS queue. See the
+[management guide](docs/Install.md#update-and-uninstall) for v0.2.0 migration,
+configuration removal and systems without `~/.local/bin` on PATH.
+
 ## Manual setup from source
 
 1. Follow the [CachyOS and Raspberry Pi setup guide](docs/Raspberry-Pi.md)

@@ -11,7 +11,7 @@ gh release download "$driver" -R mkacuba/supvan-cups -D "$tmp" -p '*.tar.gz' -p 
 (cd "$tmp" && sha256sum -c SHA256SUMS)
 for arch in arm64 x86_64; do
     tar tzf "etykieciara-$arch.tar.gz" > "$tmp/list"
-    for file in etykieciara-web deploy/install.sh deploy/pair.py LICENSE THIRD_PARTY_NOTICES; do
+    for file in etykieciara-web deploy/install.sh deploy/etykieciara deploy/pair.py LICENSE THIRD_PARTY_NOTICES; do
         grep -Fxq "etykieciara/$file" "$tmp/list"
     done
 done
@@ -24,4 +24,5 @@ sed -e "s/@VERSION@/$version/g" \
     "$dir/install.sh.in" > install.sh
 bash -n install.sh
 chmod 755 install.sh
-sha256sum etykieciara-{arm64,x86_64}.tar.gz install.sh > SHA256SUMS
+install -m755 "$dir/../deploy/etykieciara" etykieciara
+sha256sum etykieciara-{arm64,x86_64}.tar.gz install.sh etykieciara > SHA256SUMS

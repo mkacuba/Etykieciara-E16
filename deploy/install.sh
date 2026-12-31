@@ -9,6 +9,12 @@ umask 077
 cfg="$HOME/.config/etykieciara"
 unit="$HOME/.config/systemd/user"
 mkdir -p "$cfg" "$unit" "$HOME/.local/bin"
+cli="$HOME/.local/bin/etykieciara"
+if [ -e "$cli" ] && ! grep -q '^"""Manage a per-user Etykieciara' "$cli"; then
+    echo "Refusing to overwrite an unrelated file at $cli" >&2
+    exit 1
+fi
+install -m 755 deploy/etykieciara "$cli"
 install -m 755 "${ETY_BINARY:-server/target/release/etykieciara-web}" "$HOME/.local/bin/etykieciara-web"
 install -m 644 deploy/etykieciara.service "$unit/etykieciara.service"
 if [ ! -e "$cfg/server.env" ]; then
