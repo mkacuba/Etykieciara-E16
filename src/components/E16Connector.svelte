@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { pollDelayMs } from "$/utils/e16-polling";
   import { onMount } from "svelte";
   import { cancelJobs, checkQueue, queueReady, needsKey, web, type QueueSnapshot } from "$/utils/e16";
   import MdIcon from "./basic/MdIcon.svelte";
@@ -18,8 +19,18 @@
   let pending = $state<number[]>([]);
   let panel: HTMLDialogElement;
   let repeat = false;
+  let visible = $state(!document.hidden);
+  const canPoll = $derived(visible && !$needsKey && !removing && !pending.length);
+
+  $effect(() => {
+    if (!canPoll || checking) return;
+    const delay = pollDelayMs(status, jobs.some((job) => job[2]));
+    const timer = window.setTimeout(refresh, delay);
+    return () => window.clearTimeout(timer);
+  });
 
   async function refresh() {
+    if (!canPoll) return;
     if (checking) { repeat = true; return; }
     checking = true;
     try {
@@ -48,13 +59,14 @@
   }
 
   onMount(() => {
-    const update = () => { if (!document.hidden && !$needsKey && !removing && !pending.length) void refresh(); };
-    void refresh();
-    const timer = setInterval(update, 10000);
+    const update = () => {
+      visible = !document.hidden;
+      void refresh();
+    };
+    update();
     window.addEventListener("ety-printed", update);
     document.addEventListener("visibilitychange", update);
     return () => {
-      clearInterval(timer);
       window.removeEventListener("ety-printed", update);
       document.removeEventListener("visibilitychange", update);
     };

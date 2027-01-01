@@ -1,4 +1,4 @@
-# Installing Etykieciara E16 v0.4.2
+# Installing Etykieciara E16 v0.4.3
 
 This release runs the web editor and print server on a 64-bit Linux host
 with systemd, Bluetooth, sudo, Bash, wget and a private LAN IPv4 address.
@@ -13,7 +13,7 @@ The Tauri desktop client is available from source only.
    user who will run both services. Do not run the script with sudo.
 
 ```sh
-wget -O install.sh https://github.com/mkacuba/Etykieciara-E16/releases/download/v0.4.2/install.sh
+wget -O install.sh https://github.com/mkacuba/Etykieciara-E16/releases/download/v0.4.3/install.sh
 bash install.sh
 ```
 
